@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPhub Lookup — Cyber Portal Hub</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--navy:#062744;--navy2:#0b365b;--cream:#f3e5cf;--cream2:#fffaf2;--cream3:#ead7b9;--red:#8f1017;--red2:#b51d24;--gold:#c69a55;--ink:#15263a;--muted:#687687;--line:#d9c5a6;--btn:#123F5A;--btnh:#0B526F;--shadow:0 7px 18px rgba(63,45,24,.10)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);font:14px "Segoe UI",Arial,sans-serif;color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:24px 28px;border-bottom:4px solid var(--gold)}
+.back{display:inline-block;color:var(--cream);text-decoration:none;font-weight:600;font-size:13px;margin-bottom:12px;border:1px solid var(--gold);padding:6px 12px;border-radius:7px}
+.back:hover{background:var(--gold);color:var(--navy)}
+header h1{margin:0 0 6px;font-size:28px}
+header p{margin:0;font-size:14px;color:var(--cream3)}
+main{max-width:none;width:100%;min-width:0;margin:18px 0;padding:0 28px;flex:1}
+.card{background:var(--cream2);border:1px solid var(--line);border-radius:11px;padding:17px 16px;margin-bottom:15px;box-shadow:var(--shadow)}
+h2{font-size:16px;margin:0 0 12px;color:var(--navy)}
+.hint{color:var(--muted);font-size:12px;margin:0 0 12px}
+textarea{width:100%;min-height:120px;border:2px solid var(--navy2);border-radius:8px;padding:11px;font:13px Consolas,monospace;resize:vertical;background:#fff;color:var(--ink)}
+textarea:focus{outline:3px solid rgba(198,154,85,.45)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button,.filelabel{border:0;border-radius:8px;padding:10px 14px;font:600 13px "Segoe UI",Arial,sans-serif;cursor:pointer;background:var(--cream3);color:var(--navy)}
+button:hover,.filelabel:hover{filter:brightness(.95)}
+button.primary{background:var(--red2);color:#fff}
+button.primary:hover{background:var(--red)}
+button.dark,.filelabel.dark{background:var(--btn);color:#fff}
+button.dark:hover,.filelabel.dark:hover{background:var(--btnh)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.filelabel input{display:none}
+.status{margin-top:12px;color:var(--muted);font-size:12px;min-height:17px}
+#progress{height:6px;background:var(--cream3);border-radius:5px;overflow:hidden;margin-top:12px}
+#bar{height:100%;width:0;background:var(--gold);transition:width .2s}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 14px;min-width:90px}
+.stat b{display:block;font-size:20px;color:var(--navy)}
+.stat span{font-size:11px;color:var(--muted)}
+.tablewrap{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:8px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th{background:var(--navy);color:#fff;text-align:left;position:sticky;top:0;z-index:2;font-size:13px}
+tbody tr:nth-child(even){background:#faf3e6}
+tbody tr:hover{background:#f3e5cf}
+th,td{padding:12px 11px;border-bottom:1px solid var(--line)}
+td{max-width:300px;overflow-wrap:anywhere;white-space:normal;line-height:1.4}
+.pill{display:inline-block;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+.good{background:#e3f5e9;color:#176537}
+.warn{background:#fff2d6;color:#805500}
+.bad{background:#ffe5e5;color:#a32222}
+.unknown{background:#ece6da;color:#5b564c}
+.right{float:right}
+.small{font-size:11px;color:var(--muted);margin:10px 0 0}
+.detail{font-size:12px;color:#4c5d70}
+.note{border-left:4px solid var(--gold);background:#fff4dc;padding:12px 14px;margin-top:14px;font-size:12px;line-height:1.55;border-radius:0 8px 8px 0}
+footer{background:var(--navy);color:var(--cream3);text-align:center;padding:18px 16px;font-size:12px;border-top:4px solid var(--gold);margin-top:20px}
+footer a{color:var(--gold);text-decoration:none;margin:0 8px;font-weight:600}
+footer a:hover{text-decoration:underline}
+@media(max-width:650px){header{padding:18px 14px}main{padding:0 12px}header h1{font-size:22px}.card{padding:14px}.right{float:none;display:block;margin:8px 0}}
+</style>
+</head>
+<body>
+<header>
+<a class="back" href="/index.html">&larr; Back to Home</a>
+<h1>IPhub Lookup</h1>
+<p>IPv4 &bull; IPv6 &bull; ISP &bull; ASN &bull; Network &amp; approximate location &bull; TOR / VPN / Proxy / Relay detection</p>
+</header>
+<main>
+<section class="card">
+<h2>1. Enter IP addresses</h2>
+<p class="hint">One IP per line, or separated by comma, space or semicolon. Supports IPv4 and IPv6; up to 1,000 unique IPs for normal lookup; TOR/VPN/Proxy/Relay detection is limited to 50 IPs per run.</p>
+<textarea id="ips" placeholder="8.8.8.8&#10;1.1.1.1&#10;2001:4860:4860::8888"></textarea>
+<div class="actions">
+<button class="primary" id="analyse">Analyse IPs</button>
+<button class="dark" id="detect">Check TOR / VPN / Proxy / Relay (50 max)</button>
+<button id="sample">Load sample</button>
+<button id="clear">Clear</button>
+<label class="filelabel dark">Import TXT / CSV<input type="file" id="file" accept=".txt,.csv"></label>
+</div>
+<div id="progress"><div id="bar"></div></div>
+<div class="status" id="status">Ready.</div>
+</section>
+
+<section class="card">
+<h2>2. Summary</h2>
+<div class="stats">
+<div class="stat"><b id="submitted">0</b><span>Submitted</span></div>
+<div class="stat"><b id="processed">0</b><span>Processed</span></div>
+<div class="stat"><b id="successful">0</b><span>Successful</span></div>
+<div class="stat"><b id="failed">0</b><span>Failed</span></div>
+<div class="stat"><b id="flagged">0</b><span>TOR/VPN/Proxy/Relay</span></div>
+</div>
+</section>
+
+<section class="card">
+<h2>3. Results <span class="right"><button class="dark" id="csv" disabled>Export CSV</button> <button class="dark" id="json" disabled>Export JSON</button></span></h2>
+<div class="tablewrap"><table><thead><tr>
+<th>Status</th><th>IP</th><th>Version</th><th>Country</th><th>Region</th><th>City</th><th>ISP</th><th>Organization</th><th>ASN</th><th>Domain</th><th>Timezone</th><th>Coordinates</th><th>TOR</th><th>VPN</th><th>Proxy</th><th>Relay</th><th>Detection verdict</th><th>Evidence / provider</th>
+</tr></thead><tbody id="tbody"><tr><td colspan="18">No results yet.</td></tr></tbody></table></div>
+<p class="small">Run &ldquo;Analyse IPs&rdquo; for network/location details. Run &ldquo;Check TOR / VPN / Proxy / Relay&rdquo; for anonymizer classification.</p>
+</section>
+
+<div class="note"><b>Important for investigation:</b> Public IP intelligence does not identify a subscriber or device user. Approximate geolocation is not precise evidence of physical presence. TOR/VPN/proxy/relay results are intelligence indicators, not proof of who operated the connection. Detection depends on third-party datasets and may give false positives or miss residential proxies. For subscriber attribution, obtain legally requested ISP records and correlate timestamp (with timezone), public/source IP, source port and CGNAT mapping. Preserve the API response, retrieval time (UTC) and request/reference IDs with the case record.</div>
+</main>
+
+<footer>
+&copy; Cyber Portal Hub &nbsp;|&nbsp;
+<a href="/index.html">Home</a><a href="/about.html">About</a><a href="/contact.html">Contact Us</a>
+<div style="margin-top:8px">support@cyberportalhub.org</div>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let rows=[];const store={};
+
+function parseIPs(){
+  const a=$('ips').value.split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean);
+  return [...new Set(a)].slice(0,1000);
+}
+function validIP(ip){
+  if(ip.includes(':')){return /^[0-9a-fA-F:.%]+$/.test(ip)&&ip.split(':').length>=3&&ip.length<=45}
+  const p=ip.split('.');
+  return p.length===4&&p.every(x=>/^\d{1,3}$/.test(x)&&+x>=0&&+x<=255);
+}
+function mk(ip){
+  if(!store[ip])store[ip]={ip:ip,version:ip.includes(':')?'IPv6':'IPv4'};
+  return store[ip];
+}
+function updateStats(){
+  $('submitted').textContent=parseIPs().length;
+  $('processed').textContent=rows.filter(r=>r.lookupDone||r.detectDone).length;
+  $('successful').textContent=rows.filter(r=>r.lookupDone||r.detectDone).length;
+  $('failed').textContent=rows.filter(r=>r.lookupError||r.detectError).length;
+  $('flagged').textContent=rows.filter(r=>r.detectDone&&(r.tor||r.vpn||r.proxy||r.relay)).length;
+  $('csv').disabled=$('json').disabled=!rows.length;
+}
+function esc(v){
+  return String(v==null||v===''?'—':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function pill(v,done){
+  if(!done)return '<span class="pill unknown">Not checked</span>';
+  if(v===true)return '<span class="pill bad">YES</span>';
+  if(v===false)return '<span class="pill good">NO</span>';
+  return '<span class="pill unknown">Unknown</span>';
+}
+function render(){
+  if(!rows.length){
+    $('tbody').innerHTML='<tr><td colspan="18">No results yet.</td></tr>';
+    updateStats();return;
+  }
+  $('tbody').innerHTML=rows.map(r=>{
+    const bad=r.lookupError||r.detectError;
+    const ev=[r.provider,r.proxyType,r.score,r.signals,r.detectSource?'src: '+r.detectSource:(r.source?'src: '+r.source:null)].filter(Boolean).join(' | ');
+    const evx=ev||r.detectError||r.lookupError||'';
+    return '<tr>'+
+    '<td>'+(bad?'<span class="pill warn">Partial / Error</span>':'<span class="pill good">OK</span>')+'</td>'+
+    '<td>'+esc(r.ip)+'</td><td>'+esc(r.version)+'</td><td>'+esc(r.country)+'</td><td>'+esc(r.region)+'</td><td>'+esc(r.city)+'</td>'+
+    '<td>'+esc(r.isp)+'</td><td>'+esc(r.org)+'</td><td>'+esc(r.asn)+'</td><td>'+esc(r.domain)+'</td><td>'+esc(r.timezone)+'</td><td>'+esc(r.coords)+'</td>'+
+    '<td>'+pill(r.tor,r.detectDone)+'</td><td>'+pill(r.vpn,r.detectDone)+'</td><td>'+pill(r.proxy,r.detectDone)+'</td><td>'+pill(r.relay,r.detectDone)+'</td>'+
+    '<td>'+esc(r.verdict||(r.detectError?'Check failed':''))+'</td><td class="detail">'+esc(bad?(ev?ev+' | ':'')+(r.detectError||r.lookupError):evx)+'</td></tr>';
+  }).join('');
+  updateStats();
+}
+
+function asnFmt(a){if(a==null||a==='')return null;a=String(a);return /^AS/i.test(a)?a:'AS'+a}
+function coordFmt(la,lo){return(la!=null&&lo!=null&&la!==''&&lo!=='')?la+', '+lo:null}
+async function getJSON(url,opts){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),12000);
+  try{
+    const res=await fetch(url,Object.assign({signal:ctl.signal},opts||{}));
+    if(res.status===429)throw new Error('Rate limit (429)');
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    return await res.json();
+  }catch(e){
+    if(e&&e.name==='AbortError')throw new Error('Timeout');
+    throw e;
+  }finally{clearTimeout(t)}
+}
+/* ---- lookup providers (tried in order until one works) ---- */
+function normIpwho(d){
+  if(!d||d.success===false)throw new Error((d&&d.message)||'No data');
+  const c=d.connection||{},tz=d.timezone||{};
+  return {country:d.country,region:d.region,city:d.city,isp:c.isp,org:c.org,asn:asnFmt(c.asn),domain:c.domain,timezone:tz.id,coords:coordFmt(d.latitude,d.longitude)};
+}
+function normIpapiIs(d){
+  if(!d||d.error||(!d.location&&!d.asn&&!d.company))throw new Error((d&&d.error)||'No data');
+  const l=d.location||{},a=d.asn||{},c=d.company||{};
+  return {country:l.country,region:l.state,city:l.city,isp:c.name||a.org,org:a.org||c.name,asn:asnFmt(a.asn),domain:c.domain||a.domain,timezone:l.timezone,coords:coordFmt(l.latitude,l.longitude)};
+}
+function normIpapiCo(d){
+  if(!d||d.error)throw new Error((d&&d.reason)||'No data');
+  return {country:d.country_name,region:d.region,city:d.city,isp:d.org,org:d.org,asn:asnFmt(d.asn),domain:null,timezone:d.timezone,coords:coordFmt(d.latitude,d.longitude)};
+}
+function normGeojs(d){
+  if(!d||(!d.country&&!d.organization_name))throw new Error('No data');
+  return {country:d.country,region:d.region,city:d.city,isp:d.organization_name,org:d.organization_name,asn:asnFmt(d.asn),domain:null,timezone:d.timezone,coords:coordFmt(d.latitude,d.longitude)};
+}
+const LOOKUP_PROVIDERS=[
+  {name:'ipwho.is',url:ip=>'https://ipwho.is/'+encodeURIComponent(ip),norm:normIpwho},
+  {name:'ipapi.is',url:ip=>'https://api.ipapi.is/?q='+encodeURIComponent(ip),norm:normIpapiIs},
+  {name:'ipapi.co',url:ip=>'https://ipapi.co/'+encodeURIComponent(ip)+'/json/',norm:normIpapiCo},
+  {name:'geojs.io',url:ip=>'https://get.geojs.io/v1/ip/geo/'+encodeURIComponent(ip)+'.json',norm:normGeojs}
+];
+const PROXY='/.netlify/functions/ip-lookup';
+let proxyOK=true;
+const NORMS={'ipwho.is':normIpwho,'ipapi.is':normIpapiIs,'ipapi.co':normIpapiCo,'geojs.io':normGeojs};
+async function viaProxy(ip,mode){
+  const d=await getJSON(PROXY+'?ip='+encodeURIComponent(ip)+'&mode='+mode);
+  if(!d||d.error||!d.provider||!d.data)throw new Error((d&&d.error)||'Server lookup unavailable');
+  return d;
+}
+async function lookupOne(ip){
+  const errs=[];
+  if(proxyOK){
+    try{
+      const d=await viaProxy(ip,'lookup');
+      const fn=NORMS[d.provider];
+      if(!fn)throw new Error('Unknown provider');
+      const n=fn(d.data);
+      n.source=d.provider+' (server)';
+      return n;
+    }catch(e){errs.push('server: '+((e&&e.message)||'failed'));proxyOK=false}
+  }
+  for(const pv of LOOKUP_PROVIDERS){
+    try{
+      const d=await getJSON(pv.url(ip));
+      const n=pv.norm(d);
+      n.source=pv.name;
+      return n;
+    }catch(e){errs.push(pv.name+': '+((e&&e.message)||'failed'))}
+  }
+  throw new Error('All lookup services failed ('+errs.join('; ')+')');
+}
+async function runLookup(){
+  const ips=parseIPs();
+  if(!ips.length){$('status').textContent='Please enter at least one IP.';return}
+  rows=ips.map(mk);
+  rows.forEach(r=>{r.lookupDone=false;r.lookupError=null});
+  proxyOK=true;
+  render();
+  $('analyse').disabled=true;
+  $('status').textContent='Analysing IP information…';
+  let next=0,finished=0,okCount=0;
+  async function worker(){
+    while(true){
+      const i=next++;
+      if(i>=rows.length)return;
+      const r=rows[i];
+      if(!validIP(r.ip)){r.lookupError='Invalid IP'}
+      else{
+        try{
+          const n=await lookupOne(r.ip);
+          r.country=n.country;r.region=n.region;r.city=n.city;r.isp=n.isp;r.org=n.org;r.asn=n.asn;r.domain=n.domain;r.timezone=n.timezone;r.coords=n.coords;r.source=n.source;
+          r.lookupDone=true;okCount++;
+        }catch(e){r.lookupError=(e&&e.message)||'Lookup failed'}
+      }
+      finished++;
+      $('bar').style.width=(finished/rows.length*100)+'%';
+      $('status').textContent='IP lookup '+finished+'/'+rows.length;
+      render();
+    }
+  }
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  $('analyse').disabled=false;
+  $('status').textContent=okCount?'IP lookup completed ('+okCount+'/'+rows.length+' successful). For anonymizer checks, use the separate detection button.':'Lookup failed: no lookup service could be reached. See the error in the Evidence column, check internet / ad-blocker / VPN / firewall, then try again.';
+}
+
+/* ---- TOR / VPN / Proxy / Relay detection ---- */
+function applyIplogs(r,d){
+  const info=d.ip_info||{};
+  r.tor=typeof d.is_tor==='boolean'?d.is_tor:null;
+  r.vpn=typeof d.is_vpn==='boolean'?d.is_vpn:null;
+  r.proxy=typeof d.is_proxy==='boolean'?d.is_proxy:null;
+  r.relay=typeof d.is_relay==='boolean'?d.is_relay:null;
+  r.verdict=d.verdict||'Returned';
+  r.score=d.score!=null?Math.round(d.score*100)+' / 100':null;
+  r.provider=d.vpn_provider||info.vpn_provider||null;
+  r.proxyType=d.proxy_type||null;
+  r.signals=Array.isArray(d.signals)?d.signals.map(s=>typeof s==='string'?s:(s.type+(s.detail?': '+s.detail:''))).join('; '):null;
+  r.detectSource='iplogs.com';
+  r.detectDone=true;
+  if(!r.country)r.country=d.country||info.country;
+  if(!r.city)r.city=d.city||info.city;
+  if(!r.org)r.org=d.org||info.org;
+  if(!r.asn)r.asn=asnFmt(d.asn||info.asn);
+}
+function applyIpapiIs(r,d){
+  if(!d||d.error)throw new Error((d&&d.error)||'No data');
+  const b=v=>typeof v==='boolean'?v:null;
+  r.tor=b(d.is_tor);r.vpn=b(d.is_vpn);r.proxy=b(d.is_proxy);r.relay=null;
+  const flagged=r.tor===true||r.vpn===true||r.proxy===true;
+  r.verdict=flagged?'Anonymizer detected':(d.is_datacenter?'Datacenter / hosting IP':'No anonymizer detected');
+  r.score=null;
+  r.provider=(d.vpn&&d.vpn.service)||null;
+  r.proxyType=null;
+  const sg=[];
+  if(d.is_datacenter)sg.push('datacenter');
+  if(d.is_abuser)sg.push('abuser');
+  if(d.is_crawler)sg.push('crawler');
+  if(d.is_mobile)sg.push('mobile network');
+  if(d.is_bogon)sg.push('bogon / private');
+  r.signals=sg.length?sg.join('; '):null;
+  r.detectSource='ipapi.is (relay not covered)';
+  r.detectDone=true;
+  if(!r.country||!r.asn){try{const n=normIpapiIs(d);if(!r.country)r.country=n.country;if(!r.region)r.region=n.region;if(!r.city)r.city=n.city;if(!r.org)r.org=n.org;if(!r.asn)r.asn=n.asn}catch(e){}}
+}
+async function runDetect(){
+  const all=parseIPs();
+  if(!all.length){$('status').textContent='Please enter at least one IP.';return}
+  const valid=all.filter(validIP);
+  const ips=valid.slice(0,50);
+  if(!ips.length){$('status').textContent='No valid IP found.';return}
+  rows=all.map(mk);
+  rows.forEach(r=>{if(!validIP(r.ip)&&!r.lookupDone)r.lookupError='Invalid IP'});
+  ips.forEach(ip=>{const r=store[ip];r.detectDone=false;r.detectError=null});
+  $('detect').disabled=true;
+  $('status').textContent='Checking anonymizer intelligence for '+ips.length+' IP(s)…';
+  $('bar').style.width='10%';
+  let usedBackup=false,primaryErr='';
+  try{
+    const data=await getJSON('https://iplogs.com/v1/bulk-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ips:ips})});
+    const results=data.results||data.data||[];
+    for(const d of results){
+      const r=store[d.ip];
+      if(!r||ips.indexOf(d.ip)<0)continue;
+      if(d.error){r.detectError=d.error;continue}
+      applyIplogs(r,d);
+    }
+    ips.forEach(ip=>{const r=store[ip];if(!r.detectDone&&!r.detectError)r.detectError='No result returned'});
+  }catch(e){
+    primaryErr=(e&&e.message)||'failed';
+    usedBackup=true;
+    for(let i=0;i<ips.length;i++){
+      const r=store[ips[i]];
+      let sErr='';
+      try{
+        const d=await viaProxy(r.ip,'detect');
+        applyIpapiIs(r,d.data);
+        r.detectSource='ipapi.is via server (relay not covered)';
+      }catch(e1){
+        sErr=(e1&&e1.message)||'failed';
+        try{
+          const d=await getJSON('https://api.ipapi.is/?q='+encodeURIComponent(r.ip));
+          applyIpapiIs(r,d);
+        }catch(e2){r.detectError='Detection services unreachable (iplogs.com: '+primaryErr+'; server: '+sErr+'; ipapi.is: '+((e2&&e2.message)||'failed')+')'}
+      }
+      $('bar').style.width=(10+(i+1)/ips.length*90)+'%';
+      $('status').textContent='Backup detection '+(i+1)+'/'+ips.length;
+      render();
+    }
+  }
+  $('bar').style.width='100%';
+  const done=ips.filter(ip=>store[ip].detectDone).length;
+  let msg='Detection completed: '+done+'/'+ips.length+' IP result(s) received.';
+  if(usedBackup)msg+=' (Primary service unavailable — backup service used; Relay status not available.)';
+  if(valid.length>50)msg+=' Only the first 50 of '+valid.length+' valid IPs were checked.';
+  if(!done)msg='Detection failed: the browser could not reach any detection service. Check internet connection, ad-blocker / VPN / firewall. Normal IP lookup is unaffected.';
+  else msg+=' Bulk checks skip live probes; recheck borderline IPs individually.';
+  $('status').textContent=msg;
+  $('detect').disabled=false;
+  render();
+}
+
+function download(name,data,type){
+  const blob=new Blob([data],{type:type}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+$('analyse').onclick=runLookup;
+$('detect').onclick=runDetect;
+$('sample').onclick=()=>{$('ips').value='8.8.8.8\n1.1.1.1\n185.220.101.34\n2001:4860:4860::8888';$('status').textContent='Sample loaded.';updateStats()};
+$('clear').onclick=()=>{
+  $('ips').value='';rows=[];Object.keys(store).forEach(k=>delete store[k]);
+  $('bar').style.width='0';$('status').textContent='Ready.';render();
+};
+$('file').onchange=async e=>{
+  const f=e.target.files[0];
+  if(f){$('ips').value=await f.text();$('status').textContent='File imported.';updateStats()}
+  e.target.value='';
+};
+$('ips').addEventListener('input',updateStats);
+$('csv').onclick=()=>{
+  const keys=['ip','version','country','region','city','isp','org','asn','domain','timezone','coords','tor','vpn','proxy','relay','verdict','score','provider','proxyType','signals','source','detectSource','lookupError','detectError'];
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  download('iphub-lookup-results.csv','\ufeff'+[keys.join(','),...rows.map(r=>keys.map(k=>q(r[k])).join(','))].join('\r\n'),'text/csv;charset=utf-8');
+};
+$('json').onclick=()=>download('iphub-lookup-results.json',JSON.stringify({generated_at_utc:new Date().toISOString(),results:rows},null,2),'application/json');
+updateStats();
+</script>
+</body>
+</html>
