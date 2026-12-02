@@ -102,6 +102,7 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 <div class="acts"><button class="btn alt" id="bBack">← नतीजे / Result</button><button class="btn" id="bCert2">📜 सर्टिफिकेट</button><button class="btn gold" id="bAgain2">🔄 नया क्विज़ / New Quiz</button></div></div></section>
 </main>
 <div class="foot">उत्तराखंड पुलिस साइबर जागरूकता अभियान × Cyber Portal Hub<br>यह प्रमाण पत्र साइबर जागरूकता क्विज़ में सहभागिता का प्रमाण है। / This certificate recognises participation in a cyber-awareness quiz.</div>
+<div class="foot hide" id="playedBox" style="font-size:14px;font-weight:800;color:var(--navy)">👥 अब तक <b id="playCount">0</b> लोगों ने क्विज़ खेला / people have played this quiz</div>
 <footer class="footer">
   <div class="footer-inner">
     <div class="footer-col">
@@ -508,7 +509,7 @@ const bs=LS.g("cq_best",null);if(bs!=null)$("#best").textContent="आपका �
 function start(){
   const n=$("#name").value.trim().replace(/\s+/g," ");
   if(n.length<2){$("#err").textContent="कृपया सर्टिफिकेट के लिए अपना नाम लिखें / Please enter your name for the certificate.";$("#name").focus();return}
-  $("#err").textContent="";user=n;LS.s("cq_name",n);Q=pick();A=Q.map(()=>-1);cur=0;done=false;
+  $("#err").textContent="";user=n;LS.s("cq_name",n);cntCall("POST");Q=pick();A=Q.map(()=>-1);cur=0;done=false;
   const d=new Date();when=d.toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
   cid="CPH-"+d.toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
   $("#pal").innerHTML=Q.map((_,i)=>`<button aria-label="Q${i+1}">${i+1}</button>`).join("");
@@ -616,6 +617,22 @@ const SLOGANS=[
 ];
 (function(){const el=$("#dailySlogan");if(el)el.textContent="💡 "+SLOGANS[Math.floor(Date.now()/86400000)%SLOGANS.length]})();
 $$("[data-back]").forEach(a=>a.addEventListener("click",e=>{if(!$("#s-quiz").classList.contains("hide")&&!done&&!confirm("क्विज़ बीच में छोड़ेंगे तो प्रगति खो जाएगी। क्या जाएँ?\nLeaving now will lose your progress. Leave?"))e.preventDefault()}));
+/* ---- खेले गए क्विज़ का काउंटर / Quiz played counter ---- */
+const CNT_URL="/.netlify/functions/quiz-counter";
+function showCount(n){
+  const b=$("#playedBox"),c=$("#playCount");
+  if(b&&c&&typeof n==="number"&&isFinite(n)&&n>=0){c.textContent=n.toLocaleString("en-IN");b.classList.remove("hide")}
+}
+async function cntCall(method){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch(CNT_URL,{method:method,cache:"no-store",signal:ctl.signal,headers:{"X-Quiz-Play":"1"}});
+    if(!r.ok)return;
+    const d=await r.json();
+    showCount(d.count);
+  }catch(e){}finally{clearTimeout(t)}
+}
+cntCall("GET");
 $("#go").onclick=start;$("#name").addEventListener("keydown",e=>{if(e.key==="Enter")start()});
 $("#bCert").onclick=$("#bCert2").onclick=showCert;$("#bRev").onclick=()=>{onlyBad=false;$("#fAll").classList.add("on");$("#fBad").classList.remove("on");review()};
 $("#bBack").onclick=()=>show("result");$("#bAgain").onclick=$("#bAgain2").onclick=()=>{show("start")};
